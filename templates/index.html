@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StrokeSense</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<main>
+  <h1>StrokeSense</h1>
+  <p>Estimates stroke risk from basic health information.</p>
+  <p class="note">This is a student project, not a medical device. Do not use it to make health decisions. For any concern, see a doctor. If you think someone is having a stroke, call emergency services.</p>
+
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+
+  {% if result %}
+  <section class="result {{ 'high' if result.high else 'low' }}" aria-live="polite">
+    <h2>{{ "Higher-risk group" if result.high else "Lower-risk group" }}</h2>
+    <p class="risk">{{ "%.1f"|format(result.risk * 100) }}%</p>
+    <p>Estimated risk. The average for adults in the data is {{ "%.1f"|format(result.average * 100) }}%.</p>
+    {% if result.raises %}<p><strong>Raises the estimate:</strong> {{ result.raises|join(", ") }}</p>{% endif %}
+    {% if result.lowers %}<p><strong>Lowers the estimate:</strong> {{ result.lowers|join(", ") }}</p>{% endif %}
+  </section>
+  {% endif %}
+
+  <form method="post">
+    {% for name, label in labels.items() %}
+    <div>
+      <label for="{{ name }}">{{ label }}</label>
+      {% if name in limits %}
+      <input id="{{ name }}" name="{{ name }}" type="number" step="any" min="{{ limits[name][0] }}" max="{{ limits[name][1] }}" value="{{ form.get(name, '') }}" required>
+      {% else %}
+      <select id="{{ name }}" name="{{ name }}" required>
+        <option value="">Choose</option>
+        {% for value, text in options[name].items() %}
+        <option value="{{ value }}" {{ "selected" if form.get(name) == value }}>{{ text }}</option>
+        {% endfor %}
+      </select>
+      {% endif %}
+    </div>
+    {% endfor %}
+    <button>Estimate risk</button>
+  </form>
+</main>
+</body>
+</html>
